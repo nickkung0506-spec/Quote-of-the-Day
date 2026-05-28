@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote of the Day</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg2: #f5f5f3;
+      --bg3: #eeece8;
+      --text: #1a1a18;
+      --text2: #6b6b66;
+      --text3: #9a9a94;
+      --border: rgba(0,0,0,0.12);
+      --border2: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1a;
+        --bg2: #262624;
+        --bg3: #2e2e2b;
+        --text: #e8e6de;
+        --text2: #9a9a92;
+        --text3: #6a6a64;
+        --border: rgba(255,255,255,0.1);
+        --border2: rgba(255,255,255,0.2);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg3);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg2);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px;
+      text-align: center;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 6px;
+      color: var(--text2);
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .tab.active {
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 500;
+      border: 0.5px solid var(--border);
+    }
+
+    .quote-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quote-card.featured {
+      border-left: 3px solid #7F77DD;
+      border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    }
+
+    .quote-text {
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    .quote-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .badge-positive { background: #EAF3DE; color: #3B6D11; }
+    .badge-negative { background: #FCEBEB; color: #A32D2D; }
+
+    @media (prefers-color-scheme: dark) {
+      .badge-positive { background: #1e3010; color: #97C459; }
+      .badge-negative { background: #2e1010; color: #F09595; }
+    }
+
+    .draw-btn {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 1.25rem;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 0.5px solid var(--border2);
+      color: var(--text);
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .draw-btn:hover { background: var(--bg2); }
+
+    .quotes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    .q-item {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .q-item-text {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .q-item-meta {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text3);
+      padding: 2px 4px;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: color 0.15s;
+    }
+
+    .delete-btn:hover { color: #E24B4A; }
+
+    .add-form {
+      background: var(--bg2);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 10px;
+    }
+
+    .add-form textarea {
+      width: 100%;
+      resize: vertical;
+      min-height: 72px;
+      font-size: 14px;
+      font-family: inherit;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 8px;
+      outline: none;
+    }
+
+    .add-form textarea:focus {
+      border-color: #7F77DD;
+      box-shadow: 0 0 0 2px rgba(127,119,221,0.15);
+    }
+
+    .add-form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .type-select {
+      flex: 1;
+      font-size: 13px;
+      padding: 7px 10px;
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .add-btn {
+      padding: 7px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      background: #7F77DD;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      transition: opacity 0.15s;
+    }
+
+    .add-btn:hover { opacity: 0.85; }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text3);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    .pager button {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text2);
+      font-family: inherit;
+    }
+
+    .pager button:disabled { opacity: 0.3; cursor: default; }
+
+    .sun-icon { color: #BA7517; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1><span class="sun-icon">☀</span> Quote of the Day</h1>
+      <p id="date-label"></p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('daily')">Daily quote</button>
+      <button class="tab" onclick="switchTab('browse')">Browse all</button>
+      <button class="tab" onclick="switchTab('mine')">My quotes</button>
+    </div>
+
+    <div id="tab-daily">
+      <div class="quote-card featured">
+        <span class="quote-badge" id="daily-badge"></span>
+        <p class="quote-text" id="daily-quote"></p>
+      </div>
+      <button class="draw-btn" onclick="drawRandom()">↻ &nbsp;Draw another quote</button>
+    </div>
+
+    <div id="tab-browse" style="display:none;">
+      <div class="quotes-list" id="browse-list"></div>
+      <div class="pager" id="browse-pager"></div>
+    </div>
+
+    <div id="tab-mine" style="display:none;">
+      <div class="add-form">
+        <p class="section-title">Add your own quote</p>
+        <textarea id="new-quote-text" placeholder="Write a quote..."></textarea>
+        <div class="add-form-row">
+          <select class="type-select" id="new-quote-type">
+            <option value="positive">✦ Positive energy</option>
+            <option value="negative">✧ Negative energy</option>
+          </select>
+          <button class="add-btn" onclick="addMyQuote()">+ Save</button>
+        </div>
+      </div>
+      <p class="section-title">Saved quotes</p>
+      <div class="quotes-list" id="my-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const BUILTIN = [
+      { text: "The only way to do great work is to love what you do.", type: "positive" },
+      { text: "In the middle of every difficulty lies opportunity.", type: "positive" },
+      { text: "It always seems impossible until it's done.", type: "positive" },
+      { text: "Believe you can and you're halfway there.", type: "positive" },
+      { text: "The sun himself is weak when he first rises, and gathers strength and courage as the day gets on.", type: "positive" },
+      { text: "You are never too old to set another goal or to dream a new dream.", type: "positive" },
+      { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", type: "positive" },
+      { text: "What you get by achieving your goals is not as important as what you become by achieving your goals.", type: "positive" },
+      { text: "Not everything that is faced can be changed, but nothing can be changed until it is faced.", type: "negative" },
+      { text: "The world as we have created it is a process of our thinking. It cannot be changed without changing our thinking.", type: "negative" },
+      { text: "A comfort zone is a beautiful place, but nothing ever grows there.", type: "negative" },
+      { text: "The pessimist sees difficulty in every opportunity. The optimist sees opportunity in every difficulty.", type: "negative" },
+      { text: "Pain is inevitable. Suffering is optional.", type: "negative" },
+      { text: "In three words I can sum up everything I've learned about life: it goes on.", type: "negative" },
+      { text: "We accept the love we think we deserve.", type: "negative" }
+    ];
+
+    let myQuotes = [];
+    try { myQuotes = JSON.parse(localStorage.getItem('myQuotes') || '[]'); } catch(e) {}
+
+    const PAGE = 5;
+    let browsePage = 0;
+
+    function saveMyQuotes() {
+      try { localStorage.setItem('myQuotes', JSON.stringify(myQuotes)); } catch(e) {}
+    }
+
+    function getTodayQuote() {
+      const day = new Date().getDate();
+      return BUILTIN[day % BUILTIN.length];
+    }
+
+    function drawRandom() {
+      const idx = Math.floor(Math.random() * BUILTIN.length);
+      renderDailyCard(BUILTIN[idx]);
+    }
+
+    function renderDailyCard(q) {
+      document.getElementById('daily-quote').textContent = '\u201c' + q.text + '\u201d';
+      const badge = document.getElementById('daily-badge');
+      badge.textContent = q.type === 'positive' ? '\u2726 Positive energy' : '\u2727 Negative energy';
+      badge.className = 'quote-badge ' + (q.type === 'positive' ? 'badge-positive' : 'badge-negative');
+    }
+
+    function renderBrowse() {
+      const start = browsePage * PAGE;
+      const slice = BUILTIN.slice(start, start + PAGE);
+      const list = document.getElementById('browse-list');
+      list.innerHTML = '';
+      slice.forEach(q => {
+        const d = document.createElement('div');
+        d.className = 'q-item';
+        d.innerHTML = '<div><span class="quote-badge ' + (q.type === 'positive' ? 'badge-positive' : 'badge-negative') + '">' +
+          (q.type === 'positive' ? 'Positive' : 'Negative') + '</span>' +
+          '<p class="q-item-text">\u201c' + q.text + '\u201d</p></div>';
+        list.appendChild(d);
+      });
+      const totalPages = Math.ceil(BUILTIN.length / PAGE);
+      const pager = document.getElementById('browse-pager');
+      pager.innerHTML =
+        '<button onclick="browsePage--;renderBrowse()" ' + (browsePage === 0 ? 'disabled' : '') + '>&larr;</button>' +
+        '<span>' + (browsePage + 1) + ' / ' + totalPages + '</span>' +
+        '<button onclick="browsePage++;renderBrowse()" ' + (browsePage >= totalPages - 1 ? 'disabled' : '') + '>&rarr;</button>';
+    }
+
+    function renderMine() {
+      const list = document.getElementById('my-list');
+      list.innerHTML = '';
+      if (myQuotes.length === 0) {
+        list.innerHTML = '<div class="empty-state">&#128278;<br>No saved quotes yet.<br>Add one above.</div>';
+        return;
+      }
+      myQuotes.forEach((q, i) => {
+        const d = document.createElement('div');
+        d.className = 'q-item';
+        d.innerHTML =
+          '<div class="q-item-text">' +
+          '<span class="quote-badge ' + (q.type === 'positive' ? 'badge-positive' : 'badge-negative') + '">' +
+          (q.type === 'positive' ? 'Positive' : 'Negative') + '</span>' +
+          '<p>\u201c' + q.text + '\u201d</p></div>' +
+          '<button class="delete-btn" onclick="deleteQuote(' + i + ')" aria-label="Delete">&#128465;</button>';
+        list.appendChild(d);
+      });
+    }
+
+    function addMyQuote() {
+      const text = document.getElementById('new-quote-text').value.trim();
+      if (!text) return;
+      const type = document.getElementById('new-quote-type').value;
+      myQuotes.unshift({ text, type });
+      saveMyQuotes();
+      document.getElementById('new-quote-text').value = '';
+      renderMine();
+    }
+
+    function deleteQuote(i) {
+      myQuotes.splice(i, 1);
+      saveMyQuotes();
+      renderMine();
+    }
+
+    function switchTab(name) {
+      ['daily', 'browse', 'mine'].forEach((t, idx) => {
+        document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+        document.querySelectorAll('.tab')[idx].className = 'tab' + (t === name ? ' active' : '');
+      });
+      if (name === 'browse') renderBrowse();
+      if (name === 'mine') renderMine();
+    }
+
+    const today = new Date();
+    document.getElementById('date-label').textContent = today.toLocaleDateString('zh-TW', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+    renderDailyCard(getTodayQuote());
+  </script>
+</body>
+</html>
